@@ -225,7 +225,7 @@ footer{text-align:center;margin-top:40px;padding-top:14px;border-top:1px solid v
     </div>
     <div class="accordion-body" id="acc-about">
       <div style="font-family:'Cinzel',serif;font-size:calc(15px*var(--ui));color:var(--grn);margin-bottom:2px;">Songs of Emmanuel</div>
-      <div style="font-size:calc(12px*var(--ui));color:var(--text3);margin-bottom:12px;">Version 3.7</div>
+      <div style="font-size:calc(12px*var(--ui));color:var(--text3);margin-bottom:12px;">Version 3.8</div>
       <div class="about-body">
         <strong>Emmanuel Bible Institute</strong><br>
         Tenkasi, Tamil Nadu, India<br>
@@ -281,22 +281,12 @@ function stepSize(d) {
   const i = Math.max(0, Math.min(SIZE_STEPS.length - 1, SIZE_STEPS.indexOf(currentSize()) + d));
   setSize(SIZE_STEPS[i]);
 }
-function isDarkNow() {
-  const c = document.body.classList;
-  if (c.contains('theme-dark')) return true;
-  if (c.contains('theme-light')) return false;
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-function toggleTheme() { setTheme(isDarkNow() ? 'light' : 'dark'); }
 function updateTools() {
-  const sm = document.getElementById('tool-smaller'), bg = document.getElementById('tool-bigger'), th = document.getElementById('tool-theme');
-  if (!sm || !bg || !th) return;
+  const sm = document.getElementById('tool-smaller'), bg = document.getElementById('tool-bigger');
+  if (!sm || !bg) return;
   const i = SIZE_STEPS.indexOf(currentSize());
   sm.disabled = i <= 0;
   bg.disabled = i >= SIZE_STEPS.length - 1;
-  const dark = isDarkNow();
-  th.textContent = dark ? 'Light' : 'Dark';
-  th.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
 }
 function setTheme(t) {
   ['light','auto','dark'].forEach(x => document.getElementById('th-'+x).classList.toggle('on', x === t));
@@ -307,7 +297,6 @@ function applyTheme(t, save) {
   if (t === 'light') document.body.classList.add('theme-light');
   if (t === 'dark') document.body.classList.add('theme-dark');
   if (save) localStorage.setItem('soe_theme', t);
-  updateTools();
 }
 
 document.addEventListener('click', e => {
@@ -488,7 +477,6 @@ function openSong(idx, fromHistory) {
     <div class="viewer-tools">
       <button class="tool-btn" id="tool-smaller" onclick="stepSize(-1)" aria-label="Smaller text">A&minus;</button>
       <button class="tool-btn" id="tool-bigger" onclick="stepSize(1)" aria-label="Larger text">A+</button>
-      <button class="tool-btn" id="tool-theme" onclick="toggleTheme()"></button>
     </div>
   </div>`;
   updateTools();
