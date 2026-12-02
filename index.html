@@ -19,7 +19,7 @@
   --refrain-color:#1a4a30;--refrain-bg:rgba(45,92,69,0.07);
   --btn-bg:linear-gradient(135deg,#1e3d2e,#2d5c45);--btn-text:#fff;
   --menu-bg:#ffffff;--menu-shadow:rgba(45,92,69,0.18);
-  --lyric-size:17px;--lyric-lh:1.6;--section-gap:0.85em;
+  --lyric-size:22px;--lyric-lh:1.6;--section-gap:0.85em;
   --ui:1;
 }
 @media(prefers-color-scheme:dark){:root{
@@ -33,9 +33,9 @@
 }}
 body.theme-light{--bg:#e8f0eb;--bg2:#d4e4d9;--surface:#ffffff;--surface2:rgba(0,0,0,0.04);--border:rgba(45,92,69,0.18);--border-grn:rgba(45,92,69,0.35);--text:#0f1a13;--text2:#3a3a3a;--text3:#5a6b60;--card-title:#111f16;--tab-inactive:#3a5c47;--grn:#2d5c45;--grn-dark:#1e3d2e;--grn-bg:rgba(45,92,69,0.10);--grn-bg2:rgba(45,92,69,0.06);--refrain-color:#1a4a30;--refrain-bg:rgba(45,92,69,0.07);--btn-bg:linear-gradient(135deg,#1e3d2e,#2d5c45);--btn-text:#fff;--menu-bg:#ffffff;--menu-shadow:rgba(45,92,69,0.18);}
 body.theme-dark{--bg:#0d1a12;--bg2:#122018;--surface:rgba(200,230,210,0.06);--surface2:rgba(200,230,210,0.09);--border:rgba(80,160,110,0.18);--border-grn:rgba(80,160,110,0.32);--text:#d4edd9;--text2:#b0c8b8;--text3:#6a9478;--card-title:#e2f0e6;--tab-inactive:#7abf96;--grn:#4fa873;--grn-dark:#2d5c45;--grn-bg:rgba(80,160,110,0.13);--grn-bg2:rgba(80,160,110,0.07);--refrain-color:#a8d8b8;--refrain-bg:rgba(80,160,110,0.08);--btn-bg:linear-gradient(135deg,#2d5c45,#4fa873);--btn-text:#0d1a12;--menu-bg:#122018;--menu-shadow:rgba(0,0,0,0.5);}
-body.text-sm{--lyric-size:14px;}
-body.text-md{--lyric-size:17px;}
-body.text-lg{--lyric-size:21px;}
+body.text-sm{--lyric-size:18px;}
+body.text-md{--lyric-size:22px;}
+body.text-lg{--lyric-size:26px;}
 /* Bigger screens (tablets): every font size is multiplied by --ui. Phones, including phones
    held sideways, stay at 1 because of the min-height check. */
 @media(min-width:768px) and (min-height:600px){:root{--ui:1.2;}}
@@ -86,6 +86,11 @@ input[type=text]:focus{border-color:var(--grn);}
 
 .back-btn{display:inline-flex;align-items:center;gap:5px;color:var(--text3);cursor:pointer;margin-bottom:12px;font-family:'Cinzel',serif;font-size:calc(10px*var(--ui));background:none;border:none;padding:0;letter-spacing:.07em;transition:color .2s;}
 .back-btn:hover{color:var(--grn);}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.nav-row .back-btn{margin-bottom:0;}
+.viewer-tools{display:flex;gap:8px;flex-shrink:0;}
+.tool-btn{min-width:46px;min-height:42px;padding:0 12px;border:1px solid var(--border-grn);border-radius:6px;background:var(--surface);color:var(--grn);font-family:'Cinzel',serif;font-size:calc(14px*var(--ui));font-weight:600;letter-spacing:.04em;cursor:pointer;}
+.tool-btn:disabled{opacity:.35;cursor:default;}
 
 .viewer{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:22px 22px 28px;}
 .viewer-hdr{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
@@ -220,7 +225,7 @@ footer{text-align:center;margin-top:40px;padding-top:14px;border-top:1px solid v
     </div>
     <div class="accordion-body" id="acc-about">
       <div style="font-family:'Cinzel',serif;font-size:calc(15px*var(--ui));color:var(--grn);margin-bottom:2px;">Songs of Emmanuel</div>
-      <div style="font-size:calc(12px*var(--ui));color:var(--text3);margin-bottom:12px;">Version 3.3</div>
+      <div style="font-size:calc(12px*var(--ui));color:var(--text3);margin-bottom:12px;">Version 3.7</div>
       <div class="about-body">
         <strong>Emmanuel Bible Institute</strong><br>
         Tenkasi, Tamil Nadu, India<br>
@@ -266,6 +271,32 @@ function applySize(s, save) {
   document.body.classList.remove('text-sm','text-md','text-lg');
   document.body.classList.add('text-' + s);
   if (save) localStorage.setItem('soe_size', s);
+  updateTools();
+}
+const SIZE_STEPS = ['sm','md','lg'];
+function currentSize() {
+  return SIZE_STEPS.find(s => document.body.classList.contains('text-' + s)) || 'md';
+}
+function stepSize(d) {
+  const i = Math.max(0, Math.min(SIZE_STEPS.length - 1, SIZE_STEPS.indexOf(currentSize()) + d));
+  setSize(SIZE_STEPS[i]);
+}
+function isDarkNow() {
+  const c = document.body.classList;
+  if (c.contains('theme-dark')) return true;
+  if (c.contains('theme-light')) return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function toggleTheme() { setTheme(isDarkNow() ? 'light' : 'dark'); }
+function updateTools() {
+  const sm = document.getElementById('tool-smaller'), bg = document.getElementById('tool-bigger'), th = document.getElementById('tool-theme');
+  if (!sm || !bg || !th) return;
+  const i = SIZE_STEPS.indexOf(currentSize());
+  sm.disabled = i <= 0;
+  bg.disabled = i >= SIZE_STEPS.length - 1;
+  const dark = isDarkNow();
+  th.textContent = dark ? 'Light' : 'Dark';
+  th.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
 }
 function setTheme(t) {
   ['light','auto','dark'].forEach(x => document.getElementById('th-'+x).classList.toggle('on', x === t));
@@ -276,6 +307,7 @@ function applyTheme(t, save) {
   if (t === 'light') document.body.classList.add('theme-light');
   if (t === 'dark') document.body.classList.add('theme-dark');
   if (save) localStorage.setItem('soe_theme', t);
+  updateTools();
 }
 
 document.addEventListener('click', e => {
@@ -449,9 +481,17 @@ function openSong(idx, fromHistory) {
   if (!s) return;
   const fromSearch = (document.getElementById('songs-q').value || '').trim().length > 0;
   const nav = document.getElementById('songs-back-nav');
-  nav.innerHTML = fromSearch
+  const backBtn = fromSearch
     ? `<button class="back-btn" onclick="backToResults()">&#8592; Back to results</button>`
     : `<button class="back-btn" onclick="goHome()">&#8592; Back to songs</button>`;
+  nav.innerHTML = `<div class="nav-row">${backBtn}
+    <div class="viewer-tools">
+      <button class="tool-btn" id="tool-smaller" onclick="stepSize(-1)" aria-label="Smaller text">A&minus;</button>
+      <button class="tool-btn" id="tool-bigger" onclick="stepSize(1)" aria-label="Larger text">A+</button>
+      <button class="tool-btn" id="tool-theme" onclick="toggleTheme()"></button>
+    </div>
+  </div>`;
+  updateTools();
   const authorLine = s.author && s.author.trim()
     ? `<div class="viewer-author">&#9997;&#65039; Author: ${esc(s.author.trim())}</div>` : '';
   const pageLine = s.page
